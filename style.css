@@ -89,3 +89,21 @@ color: #856404;
 background-color: #f8d7da;
 color: #721c24;
 }
+.controls {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 20px;
+}
+
+.controls button {
+  padding: 8px 14px;
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.controls button.active {
+  background: #333;
+  color: white;
+}
