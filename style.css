@@ -107,3 +107,149 @@ color: #721c24;
   background: #333;
   color: white;
 }
+/* ------------------- Controls / Buttons ------------------- */
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.controls .filters,
+.controls .sorts {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.controls button {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    background-color: #667eea;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.controls button:hover {
+    background-color: #556cd6;
+    transform: translateY(-2px);
+}
+
+.controls button.active {
+    background-color: #764ba2;
+}
+
+/* ------------------- Recipe Card ------------------- */
+.recipe-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* ------------------- Toggle Buttons ------------------- */
+.toggle-btn {
+    margin-top: 0.5rem;
+    margin-right: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    background-color: #f97316;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.toggle-btn:hover {
+    background-color: #ea580c;
+    transform: translateY(-2px);
+}
+
+/* ------------------- Expandable Sections ------------------- */
+/* Hidden by default */
+.steps-container,
+.ingredients-container {
+    display: none;
+    margin-top: 0.5rem;
+    padding-left: 1rem;
+    background-color: #f9f9f9;
+    border-left: 3px solid #667eea;
+    border-radius: 4px;
+}
+
+/* Visible when toggled */
+.steps-container.visible,
+.ingredients-container.visible {
+    display: block;
+}
+
+/* ------------------- Steps List ------------------- */
+.steps-list {
+    list-style: none;
+    counter-reset: step-counter;
+    padding: 0;
+    margin: 0;
+}
+
+.steps-list > li {
+    counter-increment: step-counter;
+    margin: 6px 0;
+    padding-left: 2rem;
+    position: relative;
+    line-height: 1.4;
+}
+
+.steps-list > li::before {
+    content: counter(step-counter);
+    position: absolute;
+    left: 0;
+    width: 1.4rem;
+    height: 1.4rem;
+    background-color: #667eea;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+/* ------------------- Nested Substeps ------------------- */
+.substeps-list {
+    list-style: none;
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+    border-left: 2px solid #764ba2;
+}
+
+.substeps-list li {
+    margin: 4px 0;
+    padding-left: 1rem;
+    position: relative;
+    font-size: 0.85rem;
+    color: #555555;
+}
+
+.substeps-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: #764ba2;
+}
+
+/* Deeper nesting */
+.substeps-list .substeps-list {
+    border-left-color: #9aa5ea;
+    padding-left: 1rem;
+}
+
+.substeps-list .substeps-list li {
+    font-size: 0.8rem;
+}
