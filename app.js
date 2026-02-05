@@ -347,3 +347,225 @@ const RecipeApp = (() => {
 
 // ------------------ Start App ------------------
 RecipeApp.init();
+(() => {
+  /* =========================
+     STATE
+  ========================= */
+  let searchQuery = '';
+  let activeFilter = 'all';
+  let activeSort = 'none';
+
+  let favorites =
+    JSON.parse(localStorage.getItem('recipeFavorites')) || [];
+
+  let debounceTimer = null; // prevents search on every keystroke
+
+  /* =========================
+     DOM REFERENCES
+  ========================= */
+  const recipeContainer = document.querySelector('#recipe-container');
+  const searchInput = document.querySelector('#search-input');
+  const clearSearchBtn = document.querySelector('#clear-search');
+  const recipeCounter = document.querySelector('#recipe-counter');
+
+  const filterButtons = document.querySelectorAll('[data-filter]');
+  const sortButtons = document.querySelectorAll('[data-sort]');
+
+  /* =========================
+     UI HELPERS
+  ========================= */
+  const updateRecipeCounter = (shown, total) => {
+    recipeCounter.textContent = `Showing ${shown} of ${total} recipes`;
+  };
+
+  const renderRecipes = (recipes) => {
+    recipeContainer.innerHTML = recipes
+      .map(createRecipeCard)
+      .join('');
+  };
+
+  /* =========================
+     RECIPE CARD
+  ========================= */
+  const createRecipeCard = (recipe) => {
+    const isFavorite = favorites.includes(recipe.id);
+
+    return `
+      <article class="recipe-card">
+        <button 
+          class="favorite-btn ${isFavorite ? 'active' : ''}" 
+          data-recipe-id="${recipe.id}">
+          ♥
+        </button>
+
+        <h3>${recipe.title}</h3>
+        <p>${recipe.description}</p>
+
+        <button class="toggle-btn" data-id="${recipe.id}">
+          Toggle Ingredients
+        </button>
+
+        <ul class="ingredients hidden">
+          ${recipe.ingredients.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      </article>
+    `;
+  };
+
+  /* =========================
+     FILTERS
+  ========================= */
+  const applySearchFilter = (recipes, query) => {
+    if (!query) return recipes;
+
+    const lowerQuery = query.toLowerCase().trim();
+
+    return recipes.filter(recipe => {
+      const titleMatch =
+        recipe.title.toLowerCase().includes(lowerQuery);
+
+      const ingredientMatch = recipe.ingredients.some(ingredient =>
+        ingredient.toLowerCase().includes(lowerQuery)
+      );
+
+      const descriptionMatch =
+        recipe.description.toLowerCase().includes(lowerQuery);
+
+      return titleMatch || ingredientMatch || descriptionMatch;
+    });
+  };
+
+  const applyFavoritesFilter = (recipes) =>
+    recipes.filter(recipe => favorites.includes(recipe.id));
+
+  const applyFilter = (recipes, filterType) => {
+    switch (filterType) {
+      case 'favorites':
+        return applyFavoritesFilter(recipes);
+      case 'easy':
+        return recipes.filter(r => r.difficulty === 'Easy');
+      case 'medium':
+        return recipes.filter(r => r.difficulty === 'Medium');
+      case 'hard':
+        return recipes.filter(r => r.difficulty === 'Hard');
+      default:
+        return recipes;
+    }
+  };
+
+  /* =========================
+     SORTING
+  ========================= */
+  const applySort = (recipes, sortType) => {
+    switch (sortType) {
+      case 'az':
+        return [...recipes].sort((a, b) =>
+          a.title.localeCompare(b.title)
+        );
+      case 'za':
+        return [...recipes].sort((a, b) =>
+          b.title.localeCompare(a.title)
+        );
+      default:
+        return recipes;
+    }
+  };
+
+  /* =========================
+     FAVORITES (localStorage)
+  ========================= */
+  const saveFavorites = () => {
+    localStorage.setItem(
+      'recipeFavorites',
+      JSON.stringify(favorites)
+    );
+  };
+
+  const toggleFavorite = (recipeId) => {
+    if (favorites.includes(recipeId)) {
+      favorites = favorites.filter(id => id !== recipeId);
+    } else {
+      favorites.push(recipeId);
+    }
+
+    saveFavorites();
+    updateDisplay();
+  };
+
+  /* =========================
+     DISPLAY PIPELINE
+     (Search → Filter → Sort)
+  ========================= */
+  const updateDisplay = () => {
+    let result = [...recipesData];
+
+    result = applySearchFilter(result, searchQuery);
+    result = applyFilter(result, activeFilter);
+    result = applySort(result, activeSort);
+
+    updateRecipeCounter(result.length, recipesData.length);
+    renderRecipes(result);
+  };
+
+  /* =========================
+     EVENT HANDLERS
+  ========================= */
+  const handleSearch = (e) => {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(() => {
+      searchQuery = e.target.value;
+      clearSearchBtn.style.display =
+        searchQuery ? 'inline' : 'none';
+      updateDisplay();
+    }, 300);
+  };
+
+  const clearSearch = () => {
+    searchInput.value = '';
+    searchQuery = '';
+    clearSearchBtn.style.display = 'none';
+    updateDisplay();
+  };
+
+  /* =========================
+     EVENT LISTENERS
+  ========================= */
+  const setupEventListeners = () => {
+    searchInput.addEventListener('input', handleSearch);
+    clearSearchBtn.addEventListener('click', clearSearch);
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        updateDisplay();
+      });
+    });
+
+    sortButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSort = btn.dataset.sort;
+        updateDisplay();
+      });
+    });
+
+    // Event delegation
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('favorite-btn')) {
+        const id = Number(e.target.dataset.recipeId);
+        toggleFavorite(id);
+      }
+    });
+  };
+
+  /* =========================
+     INIT
+  ========================= */
+  const init = () => {
+    console.log('RecipeJS Part 4 Initialized');
+    setupEventListeners();
+    updateDisplay();
+  };
+
+  init();
+})();
